@@ -1,0 +1,19 @@
+{
+  "model": "baseline",
+  "n": 100,
+  "original_accuracy": 0.97,
+  "paraphrased_accuracy": 0.75,
+  "original_predictions": {
+    "legit": 3,
+    "human_scam": 0,
+    "ai_scam": 97
+  },
+  "paraphrased_predictions": {
+    "legit": 25,
+    "human_scam": 0,
+    "ai_scam": 75
+  },
+  "flipped_to_wrong": 25,
+  "flipped_to_right": 3,
+  "accuracy_change": -0.21999999999999997
+}

@@ -1,0 +1,16 @@
+raw_data/
+models/
+backup_presentable/
+portfolio-ranker/
+.claude/
+__pycache__/
+*.pyc
+*.wav
+*.log
+seconds
+data/*.csv
+data/*.jsonl
+data/*.parquet
+results/predictions_*.csv
+results/misclassified.csv
+results/error_analysis.md

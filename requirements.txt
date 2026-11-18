@@ -1,0 +1,14 @@
+numpy
+pandas
+pyarrow
+scipy
+scikit-learn
+joblib
+tqdm
+huggingface_hub
+anthropic
+faster-whisper
+sounddevice
+spacy
+torch
+transformers

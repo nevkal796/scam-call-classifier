@@ -1,0 +1,578 @@
+{
+  "thresholds": {
+    "style": 0.7,
+    "length": 0.45
+  },
+  "all_labels": {
+    "n_windows": 6515,
+    "sources": [
+      "aixblock_inbound",
+      "aixblock_outbound",
+      "bothbosu_agents",
+      "bothbosu_single",
+      "llama8b_synthetic",
+      "llm_generated",
+      "youtube_conversations",
+      "youtube_scam_calls"
+    ],
+    "chance_macro_f1": 0.125,
+    "results": {
+      "full_text": {
+        "accuracy": 0.9613200306983883,
+        "macro_f1": 0.8388647988923764,
+        "recall_per_source": {
+          "aixblock_inbound": 0.989983305509182,
+          "aixblock_outbound": 0.9357021996615905,
+          "bothbosu_agents": 0.9808350444900753,
+          "bothbosu_single": 0.9588235294117647,
+          "llama8b_synthetic": 0.9461988304093567,
+          "llm_generated": 0.9989177489177489,
+          "youtube_conversations": 0.5147058823529411,
+          "youtube_scam_calls": 0.2191780821917808
+        }
+      },
+      "style_only": {
+        "accuracy": 0.9316960859554874,
+        "macro_f1": 0.7940390656904273,
+        "recall_per_source": {
+          "aixblock_inbound": 0.9465776293823038,
+          "aixblock_outbound": 0.9103214890016921,
+          "bothbosu_agents": 0.9431895961670089,
+          "bothbosu_single": 0.9294117647058824,
+          "llama8b_synthetic": 0.8923976608187134,
+          "llm_generated": 0.9945887445887446,
+          "youtube_conversations": 0.35294117647058826,
+          "youtube_scam_calls": 0.1917808219178082
+        }
+      },
+      "length_only": {
+        "accuracy": 0.19969301611665388,
+        "macro_f1": 0.16879621845168907,
+        "recall_per_source": {
+          "aixblock_inbound": 0.333889816360601,
+          "aixblock_outbound": 0.116751269035533,
+          "bothbosu_agents": 0.18548939082819987,
+          "bothbosu_single": 0.19705882352941176,
+          "llama8b_synthetic": 0.5894736842105263,
+          "llm_generated": 0.01948051948051948,
+          "youtube_conversations": 0.22058823529411764,
+          "youtube_scam_calls": 0.0684931506849315
+        }
+      },
+      "majority": {
+        "accuracy": 0.2836531082118189,
+        "macro_f1": 0.05524333373191438,
+        "recall_per_source": {
+          "aixblock_inbound": 0.0,
+          "aixblock_outbound": 0.0,
+          "bothbosu_agents": 0.0,
+          "bothbosu_single": 0.0,
+          "llama8b_synthetic": 0.0,
+          "llm_generated": 1.0,
+          "youtube_conversations": 0.0,
+          "youtube_scam_calls": 0.0
+        }
+      },
+      "shuffled_labels": {
+        "accuracy": 0.17359938603223332,
+        "macro_f1": 0.12120810960883391,
+        "recall_per_source": {
+          "aixblock_inbound": 0.14524207011686144,
+          "aixblock_outbound": 0.11336717428087986,
+          "bothbosu_agents": 0.1834360027378508,
+          "bothbosu_single": 0.18333333333333332,
+          "llama8b_synthetic": 0.1543859649122807,
+          "llm_generated": 0.21103896103896103,
+          "youtube_conversations": 0.0,
+          "youtube_scam_calls": 0.0
+        }
+      }
+    },
+    "flags": [
+      "Style only features predict the source with macro F1 0.79, at or above 0.7"
+    ],
+    "top_tokens": {
+      "aixblock_inbound": [
+        "policy",
+        "all right",
+        "okay and",
+        "and then",
+        "yeah",
+        "they",
+        "okay",
+        "you know",
+        "coverage",
+        "then",
+        "so",
+        "okay all"
+      ],
+      "aixblock_outbound": [
+        "medicare",
+        "benefits",
+        "your medicare",
+        "your call",
+        "ms name",
+        "ms",
+        "part",
+        "call",
+        "additional",
+        "benefit",
+        "plan",
+        "okay"
+      ],
+      "bothbosu_agents": [
+        "you please",
+        "pm",
+        "please",
+        "understand your",
+        "goodbye",
+        "prize",
+        "understand",
+        "would you",
+        "appointment",
+        "mr name",
+        "mr",
+        "you like"
+      ],
+      "bothbosu_single": [
+        "that sounds",
+        "can you",
+        "more about",
+        "you tell",
+        "sounds",
+        "me check",
+        "me more",
+        "information",
+        "we",
+        "ah",
+        "our",
+        "customers"
+      ],
+      "llama8b_synthetic": [
+        "reference code",
+        "your account",
+        "account",
+        "refund",
+        "reference",
+        "secure",
+        "code",
+        "verify",
+        "security",
+        "is emily",
+        "callback",
+        "emily"
+      ],
+      "llm_generated": [
+        "sorry",
+        "four",
+        "hang",
+        "would",
+        "on",
+        "two",
+        "dollars",
+        "hundred",
+        "honestly",
+        "on the",
+        "have got",
+        "that is"
+      ],
+      "youtube_conversations": [
+        "all right",
+        "maam",
+        "you see",
+        "yes",
+        "computer",
+        "all",
+        "clearing house",
+        "your computer",
+        "house",
+        "as in",
+        "clearing",
+        "did"
+      ],
+      "youtube_scam_calls": [
+        "the computer",
+        "sir",
+        "computer",
+        "your mouth",
+        "where",
+        "okay so",
+        "okay",
+        "the same",
+        "mouth",
+        "ride",
+        "whatever",
+        "same"
+      ]
+    }
+  },
+  "within_ai_scam": {
+    "n_windows": 2829,
+    "sources": [
+      "bothbosu_agents",
+      "bothbosu_single",
+      "llama8b_synthetic",
+      "llm_generated"
+    ],
+    "chance_macro_f1": 0.25,
+    "results": {
+      "full_text": {
+        "accuracy": 0.9763167196889361,
+        "macro_f1": 0.9706770572182106,
+        "recall_per_source": {
+          "bothbosu_agents": 0.988399071925754,
+          "bothbosu_single": 0.960127591706539,
+          "llama8b_synthetic": 0.9251870324189526,
+          "llm_generated": 0.9978700745473909
+        }
+      },
+      "style_only": {
+        "accuracy": 0.9522799575821845,
+        "macro_f1": 0.9403694350608642,
+        "recall_per_source": {
+          "bothbosu_agents": 0.9675174013921114,
+          "bothbosu_single": 0.9234449760765551,
+          "llama8b_synthetic": 0.85785536159601,
+          "llm_generated": 0.9978700745473909
+        }
+      },
+      "length_only": {
+        "accuracy": 0.4135737009544008,
+        "macro_f1": 0.38038040299173365,
+        "recall_per_source": {
+          "bothbosu_agents": 0.19489559164733178,
+          "bothbosu_single": 0.19617224880382775,
+          "llama8b_synthetic": 0.6633416458852868,
+          "llm_generated": 0.6528221512247071
+        }
+      },
+      "majority": {
+        "accuracy": 0.33191940615058324,
+        "macro_f1": 0.12460191082802548,
+        "recall_per_source": {
+          "bothbosu_agents": 0.0,
+          "bothbosu_single": 0.0,
+          "llama8b_synthetic": 0.0,
+          "llm_generated": 1.0
+        }
+      },
+      "shuffled_labels": {
+        "accuracy": 0.25556733828207845,
+        "macro_f1": 0.23404854320216034,
+        "recall_per_source": {
+          "bothbosu_agents": 0.29350348027842227,
+          "bothbosu_single": 0.22328548644338117,
+          "llama8b_synthetic": 0.11970074812967581,
+          "llm_generated": 0.3003194888178914
+        }
+      }
+    },
+    "flags": [
+      "Style only features predict the source with macro F1 0.94, at or above 0.7"
+    ],
+    "top_tokens": {
+      "bothbosu_agents": [
+        "please",
+        "prize",
+        "you please",
+        "you are",
+        "understand your",
+        "emily",
+        "mr",
+        "mr name",
+        "you will",
+        "10",
+        "will",
+        "and"
+      ],
+      "bothbosu_single": [
+        "gift card",
+        "how",
+        "that sounds",
+        "me more",
+        "me check",
+        "let me",
+        "yes",
+        "supervisor",
+        "ah",
+        "more about",
+        "sounds",
+        "gift"
+      ],
+      "llama8b_synthetic": [
+        "your account",
+        "account",
+        "update",
+        "potential",
+        "is emily",
+        "emily from",
+        "issues",
+        "ensure",
+        "alright",
+        "to ensure",
+        "secure",
+        "security"
+      ],
+      "llm_generated": [
+        "sorry",
+        "hundred",
+        "would",
+        "cards",
+        "dollars",
+        "read",
+        "that is",
+        "two",
+        "on",
+        "right",
+        "honestly",
+        "hang"
+      ]
+    }
+  },
+  "within_human_scam": {
+    "n_windows": 141,
+    "sources": [
+      "youtube_conversations",
+      "youtube_scam_calls"
+    ],
+    "chance_macro_f1": 0.5,
+    "results": {
+      "full_text": {
+        "accuracy": 0.6879432624113475,
+        "macro_f1": 0.6871722468737395,
+        "recall_per_source": {
+          "youtube_conversations": 0.6617647058823529,
+          "youtube_scam_calls": 0.7123287671232876
+        }
+      },
+      "style_only": {
+        "accuracy": 0.6666666666666666,
+        "macro_f1": 0.6665995874628968,
+        "recall_per_source": {
+          "youtube_conversations": 0.6764705882352942,
+          "youtube_scam_calls": 0.6575342465753424
+        }
+      },
+      "length_only": {
+        "accuracy": 0.5390070921985816,
+        "macro_f1": 0.5386357915932545,
+        "recall_per_source": {
+          "youtube_conversations": 0.5294117647058824,
+          "youtube_scam_calls": 0.547945205479452
+        }
+      },
+      "majority": {
+        "accuracy": 0.46808510638297873,
+        "macro_f1": 0.42153055084513974,
+        "recall_per_source": {
+          "youtube_conversations": 0.19117647058823528,
+          "youtube_scam_calls": 0.726027397260274
+        }
+      },
+      "shuffled_labels": {
+        "accuracy": 0.45390070921985815,
+        "macro_f1": 0.45113998281178913,
+        "recall_per_source": {
+          "youtube_conversations": 0.39705882352941174,
+          "youtube_scam_calls": 0.5068493150684932
+        }
+      }
+    },
+    "flags": [
+      "Length only features predict the source with macro F1 0.54, at or above 0.45"
+    ],
+    "top_tokens": {
+      "youtube_conversations": [
+        "all right",
+        "maam",
+        "all",
+        "did",
+        "hold on",
+        "oh",
+        "you see",
+        "name",
+        "receive",
+        "is name",
+        "today",
+        "social"
+      ],
+      "youtube_scam_calls": [
+        "will",
+        "okay",
+        "okay so",
+        "do not",
+        "same",
+        "yeah",
+        "sir",
+        "the same",
+        "like",
+        "just",
+        "person",
+        "take"
+      ]
+    }
+  },
+  "within_legit": {
+    "n_windows": 3545,
+    "sources": [
+      "aixblock_inbound",
+      "aixblock_outbound",
+      "bothbosu_agents",
+      "bothbosu_single",
+      "llama8b_synthetic",
+      "llm_generated"
+    ],
+    "chance_macro_f1": 0.16666666666666666,
+    "results": {
+      "full_text": {
+        "accuracy": 0.9839210155148096,
+        "macro_f1": 0.9835749557662316,
+        "recall_per_source": {
+          "aixblock_inbound": 0.994991652754591,
+          "aixblock_outbound": 0.934010152284264,
+          "bothbosu_agents": 0.986644407345576,
+          "bothbosu_single": 0.9872773536895675,
+          "llama8b_synthetic": 0.9955947136563876,
+          "llm_generated": 1.0
+        }
+      },
+      "style_only": {
+        "accuracy": 0.9605077574047954,
+        "macro_f1": 0.9592076273887215,
+        "recall_per_source": {
+          "aixblock_inbound": 0.9499165275459098,
+          "aixblock_outbound": 0.9103214890016921,
+          "bothbosu_agents": 0.9515859766277128,
+          "bothbosu_single": 0.9618320610687023,
+          "llama8b_synthetic": 0.973568281938326,
+          "llm_generated": 0.9988998899889989
+        }
+      },
+      "length_only": {
+        "accuracy": 0.3308885754583921,
+        "macro_f1": 0.3197313418288819,
+        "recall_per_source": {
+          "aixblock_inbound": 0.5008347245409015,
+          "aixblock_outbound": 0.16074450084602368,
+          "bothbosu_agents": 0.2036727879799666,
+          "bothbosu_single": 0.361323155216285,
+          "llama8b_synthetic": 0.42951541850220265,
+          "llm_generated": 0.3509350935093509
+        }
+      },
+      "majority": {
+        "accuracy": 0.2564174894217207,
+        "macro_f1": 0.06802873821284239,
+        "recall_per_source": {
+          "aixblock_inbound": 0.0,
+          "aixblock_outbound": 0.0,
+          "bothbosu_agents": 0.0,
+          "bothbosu_single": 0.0,
+          "llama8b_synthetic": 0.0,
+          "llm_generated": 1.0
+        }
+      },
+      "shuffled_labels": {
+        "accuracy": 0.17461212976022567,
+        "macro_f1": 0.16854322721240025,
+        "recall_per_source": {
+          "aixblock_inbound": 0.17362270450751252,
+          "aixblock_outbound": 0.1844331641285956,
+          "bothbosu_agents": 0.20534223706176963,
+          "bothbosu_single": 0.13994910941475827,
+          "llama8b_synthetic": 0.1277533039647577,
+          "llm_generated": 0.18701870187018702
+        }
+      }
+    },
+    "flags": [
+      "Style only features predict the source with macro F1 0.96, at or above 0.7"
+    ],
+    "top_tokens": {
+      "aixblock_inbound": [
+        "all right",
+        "and then",
+        "okay",
+        "okay and",
+        "policy",
+        "they",
+        "then",
+        "yeah",
+        "you know",
+        "so",
+        "right",
+        "all"
+      ],
+      "aixblock_outbound": [
+        "medicare",
+        "benefits",
+        "your medicare",
+        "maam",
+        "your call",
+        "call",
+        "part",
+        "ms",
+        "ms name",
+        "your",
+        "additional",
+        "so"
+      ],
+      "bothbosu_agents": [
+        "pm",
+        "appointment",
+        "insurance",
+        "at pm",
+        "delivery",
+        "apologize",
+        "would you",
+        "package",
+        "scheduled",
+        "your appointment",
+        "confirm",
+        "any"
+      ],
+      "bothbosu_single": [
+        "alright",
+        "our",
+        "company",
+        "we are",
+        "thanks",
+        "thanks for",
+        "customers",
+        "offering",
+        "you tell",
+        "xyz",
+        "more about",
+        "are offering"
+      ],
+      "llama8b_synthetic": [
+        "refund",
+        "reference code",
+        "reference",
+        "code",
+        "callback",
+        "your account",
+        "issue",
+        "account",
+        "security",
+        "process",
+        "secure",
+        "the refund"
+      ],
+      "llm_generated": [
+        "have got",
+        "on",
+        "four",
+        "on the",
+        "sorry",
+        "fine",
+        "one",
+        "it",
+        "it is",
+        "two",
+        "ticket",
+        "not"
+      ]
+    }
+  }
+}

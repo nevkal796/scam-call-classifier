@@ -1,0 +1,51 @@
+{
+  "labels": [
+    "legit",
+    "human_scam",
+    "ai_scam"
+  ],
+  "accuracy": 0.9315537303216974,
+  "macro_f1": 0.6204338570065527,
+  "per_class": {
+    "legit": {
+      "precision": 0.8765060240963856,
+      "recall": 0.9716193656093489,
+      "f1": 0.9216152019002375,
+      "support": 599
+    },
+    "human_scam": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 0
+    },
+    "ai_scam": {
+      "precision": 0.9786432160804021,
+      "recall": 0.9037122969837587,
+      "f1": 0.9396863691194209,
+      "support": 862
+    }
+  },
+  "confusion_matrix": [
+    [
+      582,
+      0,
+      17
+    ],
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      82,
+      1,
+      779
+    ]
+  ],
+  "model": "tfidf_logreg",
+  "split": "source",
+  "holdout": "bothbosu_agents",
+  "n_train": 5053,
+  "n_test": 1461
+}
