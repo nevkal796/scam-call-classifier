@@ -22,6 +22,8 @@ p { margin: 4px 0 0; color: var(--muted); }
 .meter { width: 220px; height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
 .meter i { display: block; height: 100%; width: 0; background: var(--teal); transition: width .08s; }
 #status { min-height: 24px; color: var(--muted); }
+label { font-size: 13px; color: var(--muted); margin-bottom: -10px; }
+select { max-width: 100%; width: 300px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 8px; font: inherit; font-size: 14px; }
 #verdict { font-size: 40px; font-weight: 700; color: var(--tone); line-height: 1.15; }
 #score { font-size: 18px; margin-top: 6px; }
 .track { height: 14px; border-radius: 7px; background: var(--line); overflow: hidden; margin-top: 14px; }
@@ -53,6 +55,8 @@ footer { margin-top: 24px; font-size: 14px; color: var(--muted); }
       <button id="record" type="button">Start</button>
       <div class="meter"><i id="level"></i></div>
       <div id="status">Press Start and speak.</div>
+      <label for="device">Microphone</label>
+      <select id="device"><option value="">System default</option></select>
     </section>
 
     <section class="panel" id="result" aria-live="polite">
@@ -91,7 +95,8 @@ footer { margin-top: 24px; font-size: 14px; color: var(--muted); }
 <script>
 const MIN_WORDS = 30;
 const SOLID_WORDS = 100;
-const QUIET_LEVEL = 0.01;
+const HEARD_LEVEL = 0.002;
+const DEAD_SECONDS = 5;
 const WORKLET = `registerProcessor("tap", class extends AudioWorkletProcessor {
   process(inputs) { if (inputs[0][0]) this.port.postMessage(inputs[0][0].slice()); return true; }
 });`;
@@ -102,6 +107,8 @@ let parts = [];
 let samples = 0;
 let quiet = 0;
 let heard = false;
+let peak = 0;
+let silent = 0;
 let queue = Promise.resolve();
 let pending = 0;
 let session = 0;
@@ -111,8 +118,25 @@ let typing = null;
 function setStatus(message) { el("status").textContent = message; }
 
 function idleStatus() {
+  if (audio && audio.dead) return setStatus("No speech heard yet. Start talking. If the bar stays flat, the microphone may be muted: press the mic mute key or check Windows sound settings, or pick another one below.");
   if (pending > 0) return setStatus(audio ? "Listening and transcribing" : "Finishing the transcript");
   setStatus(audio ? "Listening" : "Press Start and speak.");
+}
+
+function microphoneProblem(error) {
+  if (error.name === "NotAllowedError") return "The microphone is blocked. Click the lock icon beside the address, allow the microphone, then reload.";
+  if (error.name === "NotFoundError" || error.name === "OverconstrainedError") return "That microphone was not found. Pick another one below.";
+  if (error.name === "NotReadableError") return "Windows could not open the microphone. Close other apps that use it, such as Zoom.";
+  return "Microphone unavailable: " + error.message;
+}
+
+async function listDevices(current) {
+  const inputs = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === "audioinput" && d.deviceId && d.label);
+  if (!inputs.length) return;
+  const picker = el("device");
+  const chosen = picker.value || current;
+  picker.replaceChildren(new Option("System default", ""), ...inputs.filter((d) => d.deviceId !== "default").map((d) => new Option(d.label, d.deviceId)));
+  picker.value = [...picker.options].some((o) => o.value === chosen) ? chosen : "";
 }
 
 async function request(url, options) {
@@ -129,7 +153,7 @@ function flush() {
   const joined = new Float32Array(samples);
   let offset = 0;
   for (const part of parts) { joined.set(part, offset); offset += part.length; }
-  parts = []; samples = 0; quiet = 0; heard = false;
+  parts = []; samples = 0; quiet = 0; heard = false; peak = 0;
   if (!take) return;
   const owner = session;
   pending += 1;
@@ -160,9 +184,17 @@ function receive(block) {
   for (const value of block) sum += value * value;
   const level = Math.sqrt(sum / block.length);
   el("level").style.width = Math.min(100, level * 600) + "%";
-  if (level < QUIET_LEVEL) { quiet += block.length; } else { quiet = 0; heard = true; }
+  peak = Math.max(peak, level);
+  if (level >= HEARD_LEVEL) heard = true;
+  const pause = Math.min(0.02, Math.max(HEARD_LEVEL, peak * 0.15));
+  quiet = level < pause ? quiet + block.length : 0;
   const rate = audio.context.sampleRate;
-  if ((samples >= rate * 3 && quiet >= rate * 0.6) || samples >= rate * 10) flush();
+  if (level >= HEARD_LEVEL) audio.alive = true;
+  if (!audio.alive) silent += block.length;
+  const dead = !audio.alive && silent >= rate * DEAD_SECONDS;
+  if (dead !== audio.dead) { audio.dead = dead; idleStatus(); }
+  const ready = (samples >= rate * 4 && quiet >= rate * 0.6) || samples >= rate * 10;
+  if ((ready && pending === 0) || samples >= rate * 25) flush();
 }
 
 async function start() {
@@ -171,7 +203,9 @@ async function start() {
   setStatus("Asking for the microphone");
   let stream = null;
   try {
-    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const device = el("device").value;
+    stream = await navigator.mediaDevices.getUserMedia({ audio: device ? { deviceId: { exact: device } } : true });
+    await listDevices(device);
     const context = new AudioContext();
     await context.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type: "application/javascript" })));
     const node = new AudioWorkletNode(context, "tap");
@@ -179,15 +213,15 @@ async function start() {
     mute.gain.value = 0;
     context.createMediaStreamSource(stream).connect(node).connect(mute).connect(context.destination);
     await context.resume();
-    parts = []; samples = 0; quiet = 0; heard = false;
-    audio = { context, stream };
+    parts = []; samples = 0; quiet = 0; heard = false; peak = 0; silent = 0;
+    audio = { context, stream, dead: false, alive: false };
     node.port.onmessage = (event) => receive(event.data);
     button.textContent = "Stop";
     button.classList.add("live");
     idleStatus();
   } catch (error) {
     if (stream) stream.getTracks().forEach((track) => track.stop());
-    setStatus("Microphone unavailable: " + error.message);
+    setStatus(microphoneProblem(error));
   }
   button.disabled = false;
 }
@@ -251,6 +285,8 @@ async function analyze() {
 }
 
 el("record").addEventListener("click", () => (audio ? stop() : start()));
+el("device").addEventListener("change", async () => { if (audio) { stop(); await start(); } });
+listDevices("").catch(() => {});
 el("transcript").addEventListener("input", () => { clearTimeout(typing); typing = setTimeout(analyze, 500); });
 el("clear").addEventListener("click", () => {
   session += 1;
