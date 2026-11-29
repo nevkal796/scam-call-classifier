@@ -3,6 +3,7 @@ models/
 backup_presentable/
 portfolio-ranker/
 .claude/
+.claude-flow/
 __pycache__/
 *.pyc
 *.wav

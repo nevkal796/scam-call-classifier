@@ -16,12 +16,33 @@ from common import LABELS, MODELS_DIR, ROOT
 from data.build_human_scam import TARGET_RATE
 from data.normalize import load_ner, normalize_texts
 
-PAGE = ROOT / "web" / "index.html"
+HTML = "text/html; charset=utf-8"
+SCRIPT = "text/javascript; charset=utf-8"
+PLAIN = "text/plain; charset=utf-8"
+FILES = {
+    "/": (ROOT / "web" / "index.html", HTML),
+    "/style.css": (ROOT / "web" / "style.css", "text/css; charset=utf-8"),
+    "/app.js": (ROOT / "web" / "app.js", SCRIPT),
+    "/tap.js": (ROOT / "web" / "tap.js", SCRIPT),
+    "/samples/scam": (ROOT / "demo_examples" / "scam_tech_support.txt", PLAIN),
+    "/samples/legit": (ROOT / "demo_examples" / "legit_pharmacy.txt", PLAIN),
+}
+POLICY = "default-src 'self'; img-src 'self' data:; frame-ancestors 'none'"
 WINDOW_WORDS = 200
+STEP_WORDS = 50
+CACHE_LIMIT = 4000
 MAX_AUDIO_BYTES = 12_000_000
 MAX_TEXT_BYTES = 200_000
 SILENCE_RMS = 0.001
 TOP_WORDS = 6
+
+
+def split_windows(words):
+    if len(words) <= WINDOW_WORDS:
+        return [" ".join(words)]
+    last = len(words) - WINDOW_WORDS
+    starts = [*range(0, last, STEP_WORDS), last]
+    return [" ".join(words[start : start + WINDOW_WORDS]) for start in starts]
 
 
 class Analyzer:
@@ -33,6 +54,7 @@ class Analyzer:
         self.whisper = WhisperModel(whisper_size, device="auto", compute_type="int8")
         self.speech_lock = threading.Lock()
         self.text_lock = threading.Lock()
+        self.cache = {}
 
     def transcribe(self, audio, rate):
         if rate != TARGET_RATE:
@@ -44,13 +66,25 @@ class Analyzer:
             segments, _ = self.whisper.transcribe(audio, language="en", vad_filter=True, condition_on_previous_text=False)
             return " ".join(s.text.strip() for s in segments).strip()
 
+    def score(self, pieces):
+        with self.text_lock:
+            missing = [piece for piece in dict.fromkeys(pieces) if piece not in self.cache]
+            if len(self.cache) + len(missing) > CACHE_LIMIT:
+                self.cache.clear()
+                missing = list(dict.fromkeys(pieces))
+            if missing:
+                cleaned = normalize_texts(missing, self.nlp)
+                probs = self.classifier.predict_proba(cleaned)
+                self.cache.update(zip(missing, zip(cleaned, probs)))
+            return [self.cache[piece] for piece in pieces]
+
     def analyze(self, text):
         words = text.split()
-        with self.text_lock:
-            cleaned = normalize_texts([" ".join(words[-WINDOW_WORDS:])], self.nlp)[0]
-        if not cleaned:
+        usable = [(cleaned, probs) for cleaned, probs in self.score(split_windows(words)) if cleaned]
+        if not usable:
             return {"words": len(words), "empty": True}
-        probs = self.classifier.predict_proba([cleaned])[0]
+        legit = LABELS.index("legit")
+        cleaned, probs = min(usable, key=lambda item: item[1][legit])
         named = {name: float(p) for name, p in zip(LABELS, probs)}
         toward_scam, toward_legit = self.influences(cleaned)
         return {
@@ -58,6 +92,7 @@ class Analyzer:
             "empty": False,
             "probs": named,
             "scam_probability": named["human_scam"] + named["ai_scam"],
+            "latest_probability": float(1 - usable[-1][1][legit]),
             "toward_scam": toward_scam,
             "toward_legit": toward_legit,
         }
@@ -93,6 +128,8 @@ def make_handler(analyzer, port):
             self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(data)))
             self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Security-Policy", POLICY)
+            self.send_header("X-Content-Type-Options", "nosniff")
             self.end_headers()
             self.wfile.write(data)
 
@@ -114,9 +151,11 @@ def make_handler(analyzer, port):
         def do_GET(self):
             if not self.local_request():
                 return self.reply(403, {"error": "Local requests only"})
-            if urlparse(self.path).path != "/":
+            found = FILES.get(urlparse(self.path).path)
+            if found is None:
                 return self.reply(404, {"error": "Not found"})
-            self.reply(200, PAGE.read_bytes(), "text/html; charset=utf-8")
+            path, content_type = found
+            self.reply(200, path.read_bytes(), content_type)
 
         def do_POST(self):
             if not self.local_request():
