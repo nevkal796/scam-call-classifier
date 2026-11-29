@@ -26,6 +26,14 @@ run_all.py runs the whole pipeline. The generator scripts and the paraphrase tes
 
 ## Use it
 
+Web page where you speak or paste a call and see the verdict:
+
+```
+python webapp.py
+```
+
+It opens http://127.0.0.1:8765 in your browser. Press Start, allow the microphone and speak. Speech is transcribed on your computer. It needs the trained model at models/baseline.joblib, which run_all.py creates.
+
 Classify pasted text:
 
 ```
