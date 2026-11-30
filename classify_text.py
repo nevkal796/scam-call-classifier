@@ -1,5 +1,6 @@
 import argparse
 import sys
+from pathlib import Path
 
 from classifier import load_classifier
 from common import LABELS, MODELS_DIR
@@ -55,7 +56,10 @@ def main():
     args = parser.parse_args()
 
     default = MODELS_DIR / ("baseline.joblib" if args.model == "baseline" else "transformer_random")
-    classifier = load_classifier(args.model, args.model_path or str(default))
+    model_path = Path(args.model_path) if args.model_path else default
+    if not model_path.exists():
+        raise SystemExit(f"No trained model at {model_path}. Follow the Build a model step in README.md first.")
+    classifier = load_classifier(args.model, str(model_path))
     nlp = load_ner()
 
     if args.file:

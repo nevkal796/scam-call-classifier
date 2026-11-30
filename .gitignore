@@ -4,6 +4,7 @@ backup_presentable/
 portfolio-ranker/
 .claude/
 .claude-flow/
+.swarm/
 __pycache__/
 *.pyc
 *.wav

@@ -5,6 +5,7 @@ import threading
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from math import gcd
+from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 import numpy as np
@@ -195,6 +196,8 @@ def main():
     parser.add_argument("--no_browser", action="store_true")
     args = parser.parse_args()
 
+    if not Path(args.model_path).exists():
+        raise SystemExit(f"No trained model at {args.model_path}. Follow the Build a model step in README.md first.")
     print("Loading models, this can take a minute.", flush=True)
     analyzer = Analyzer(args.model_path, args.whisper_size)
     server = ThreadingHTTPServer(("127.0.0.1", args.port), make_handler(analyzer, args.port))

@@ -1,4 +1,5 @@
 import argparse
+from pathlib import Path
 
 import joblib
 from sklearn.feature_extraction.text import TfidfVectorizer
@@ -40,6 +41,7 @@ def main():
     model = build_model()
     model.fit(train["text"], train["label"])
     if args.save_model:
+        Path(args.save_model).parent.mkdir(parents=True, exist_ok=True)
         joblib.dump(model, args.save_model)
         print(f"Saved model trained on {len(train)} windows to {args.save_model}")
     if len(test) == 0:
